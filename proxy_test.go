@@ -67,3 +67,18 @@ func TestJoinPath(t *testing.T) {
 		}
 	}
 }
+
+func TestProxyRejectsPost(t *testing.T) {
+	target, err := url.Parse("http://127.0.0.1:1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorder := NewRecorder()
+	proxy := NewProxy(target, recorder, time.Second)
+	req := httptest.NewRequest(http.MethodPost, "/stream", nil)
+	rec := httptest.NewRecorder()
+	proxy.ServeHTTP(rec, req)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusMethodNotAllowed)
+	}
+}
